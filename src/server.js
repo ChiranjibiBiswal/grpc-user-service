@@ -1,34 +1,38 @@
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 
-const packageDefinition = protoLoader.loadSync(
-  "proto/user.proto",
-  {
-    keepCase: true,
-    longs: String,
-    enums: String,
-    defaults: true,
-    oneofs: true,
-  }
-);
+const packageDefinition = protoLoader.loadSync("proto/user.proto", {
+  keepCase: true,
+  longs: String,
+  enums: String,
+  defaults: true,
+  oneofs: true,
+});
 
 const userProto = grpc.loadPackageDefinition(packageDefinition).user;
 
-const users = [
-  {
-    id: 1,
-    name: "Chiranjibi",
-    email: "chiranjibi@example.com",
-  },
-  {
-    id: 2,
-    name: "John",
-    email: "john@example.com",
-  },
+let users = [
+  { id: 1, name: "Chiranjibi", email: "chiranjibi@example.com" },
+  { id: 2, name: "John", email: "john@example.com" },
 ];
 
+let nextId = 3;
+
+// CREATE USER
+function createUser(call, callback) {
+  const user = {
+    id: nextId++,
+    name: call.request.name,
+    email: call.request.email,
+  };
+
+  users.push(user);
+  callback(null, user);
+}
+
+// GET USER
 function getUser(call, callback) {
-  const user = users.find((user) => user.id === call.request.id);
+  const user = users.find((u) => u.id === call.request.id);
 
   if (!user) {
     return callback({
@@ -40,20 +44,53 @@ function getUser(call, callback) {
   callback(null, user);
 }
 
+// UPDATE USER
+function updateUser(call, callback) {
+  const user = users.find((u) => u.id === call.request.id);
+
+  if (!user) {
+    return callback({
+      code: grpc.status.NOT_FOUND,
+      message: "User not found",
+    });
+  }
+
+  user.name = call.request.name;
+  user.email = call.request.email;
+
+  callback(null, user);
+}
+
+// DELETE USER
+function deleteUser(call, callback) {
+  const index = users.findIndex((u) => u.id === call.request.id);
+
+  if (index === -1) {
+    return callback({
+      code: grpc.status.NOT_FOUND,
+      message: "User not found",
+    });
+  }
+
+  users.splice(index, 1);
+
+  callback(null, { message: "User deleted successfully" });
+}
+
 const server = new grpc.Server();
 
 server.addService(userProto.UserService.service, {
+  createUser,
   getUser,
+  updateUser,
+  deleteUser,
 });
 
 server.bindAsync(
   "localhost:50051",
   grpc.ServerCredentials.createInsecure(),
   (error, port) => {
-    if (error) {
-      console.error(error);
-      return;
-    }
+    if (error) return console.error(error);
 
     console.log(`gRPC server running on port ${port}`);
   }

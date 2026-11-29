@@ -1,16 +1,13 @@
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
 
-const packageDefinition = protoLoader.loadSync(
-  "proto/user.proto",
-  {
-    keepCase: true,
-    longs: String,
-    enums: String,
-    defaults: true,
-    oneofs: true,
-  }
-);
+const packageDefinition = protoLoader.loadSync("proto/user.proto", {
+  keepCase: true,
+  longs: String,
+  enums: String,
+  defaults: true,
+  oneofs: true,
+});
 
 const userProto = grpc.loadPackageDefinition(packageDefinition).user;
 
@@ -19,11 +16,34 @@ const client = new userProto.UserService(
   grpc.credentials.createInsecure()
 );
 
-client.getUser({ id: 2 }, (error, response) => {
-  if (error) {
-    console.error("Error:", error);
-    return;
-  }
+// CREATE
+client.createUser(
+  { name: "Alice", email: "alice@example.com" },
+  (err, response) => {
+    if (err) return console.error(err);
+    console.log("Created:", response);
 
-  console.log("User:", response);
-});
+    // GET
+    client.getUser({ id: response.id }, (err, user) => {
+      if (err) return console.error(err);
+      console.log("Fetched:", user);
+
+      // UPDATE
+      client.updateUser(
+        { id: user.id, name: "Alice Smith", email: "alice.smith@example.com" },
+        (err, updatedUser) => {
+          if (err) return console.error(err);
+          console.log("Updated:", updatedUser);
+
+          // DELETE
+          client.deleteUser({ id: updatedUser.id }, (err, result) => {
+            if (err) return console.error(err);
+            console.log("Deleted:", result);
+
+            client.close();
+          });
+        }
+      );
+    });
+  }
+);
