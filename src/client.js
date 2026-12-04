@@ -16,6 +16,9 @@ const client = new userProto.UserService(
   grpc.credentials.createInsecure()
 );
 
+const metadata = new grpc.Metadata();
+metadata.add("authorization", "Bearer my-secret-token");
+
 // CREATE
 client.createUser(
   { name: "Alice", email: "alice@example.com" },
@@ -24,7 +27,7 @@ client.createUser(
     console.log("Created:", response);
 
     // GET
-    client.getUser({ id: response.id }, (err, user) => {
+    client.getUser({ id: response.id }, metadata, (err, user) => {
       if (err) return console.error(err);
       console.log("Fetched:", user);
 
