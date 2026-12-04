@@ -1,5 +1,6 @@
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
+const authInterceptor = require("./interceptors/auth.interceptor");
 
 const packageDefinition = protoLoader.loadSync("proto/user.proto", {
   keepCase: true,
@@ -13,11 +14,11 @@ const userProto = grpc.loadPackageDefinition(packageDefinition).user;
 
 const client = new userProto.UserService(
   "localhost:50051",
-  grpc.credentials.createInsecure()
+  grpc.credentials.createInsecure(),
+  {
+    interceptors: [authInterceptor],
+  }
 );
-
-const metadata = new grpc.Metadata();
-metadata.add("authorization", "Bearer my-secret-token");
 
 // CREATE
 client.createUser(
@@ -27,7 +28,7 @@ client.createUser(
     console.log("Created:", response);
 
     // GET
-    client.getUser({ id: response.id }, metadata, (err, user) => {
+    client.getUser({ id: response.id }, (err, user) => {
       if (err) return console.error(err);
       console.log("Fetched:", user);
 
