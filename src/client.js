@@ -1,6 +1,6 @@
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
-const authInterceptor = require("./interceptors/auth.interceptor");
+const authInterceptor = require("./interceptors/client-auth.interceptor");
 
 const packageDefinition = protoLoader.loadSync("proto/user.proto", {
   keepCase: true,

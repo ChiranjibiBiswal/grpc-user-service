@@ -1,5 +1,6 @@
 const grpc = require("@grpc/grpc-js");
 const protoLoader = require("@grpc/proto-loader");
+const serverAuthInterceptor = require("./interceptors/server-auth.interceptor");
 
 const packageDefinition = protoLoader.loadSync("proto/user.proto", {
   keepCase: true,
@@ -32,17 +33,6 @@ function createUser(call, callback) {
 
 // GET USER
 function getUser(call, callback) {
-  // Read metadata
-  const metadata = call.metadata;
-
-  const token = metadata.get("authorization")[0];
-
-  if (token !== "Bearer my-secret-token") {
-    return callback({
-      code: grpc.status.UNAUTHENTICATED,
-      message: "Invalid authentication token",
-    });
-  }
 
   const user = users.find((u) => u.id === call.request.id);
 
@@ -89,7 +79,9 @@ function deleteUser(call, callback) {
   callback(null, { message: "User deleted successfully" });
 }
 
-const server = new grpc.Server();
+const server = new grpc.Server({
+  interceptors: [serverAuthInterceptor],
+});
 
 server.addService(userProto.UserService.service, {
   createUser,
