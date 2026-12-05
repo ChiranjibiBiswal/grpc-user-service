@@ -34,7 +34,9 @@ function createUser(call, callback) {
 // GET USER
 function getUser(call, callback) {
 
-  setTimeout(() => {
+  console.log("Request received");
+
+  const timer = setTimeout(() => {
       const user = users.find((u) => u.id === call.request.id);
 
     if (!user) {
@@ -45,7 +47,13 @@ function getUser(call, callback) {
     }
 
     callback(null, user);
-  }, 2000);
+  }, 5000);
+
+  call.on("cancelled", () => {
+    console.log("Request cancelled by the client");
+
+    clearTimeout(timer);
+  })
 }
 
 // UPDATE USER

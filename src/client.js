@@ -20,40 +20,54 @@ const client = new userProto.UserService(
   }
 );
 
-const deadline = new Date(Date.now() + 3000);
+// const deadline = new Date(Date.now() + 3000);
 
 // CREATE
-client.createUser(
-  { name: "Alice", email: "alice@example.com" },
-  (err, response) => {
-    if (err) return console.error(err);
-    console.log("Created:", response);
+// client.createUser(
+//   { name: "Alice", email: "alice@example.com" },
+//   (err, response) => {
+//     if (err) return console.error(err);
+//     console.log("Created:", response);
 
-    // GET
-    client.getUser({ id: response.id }, { deadline }, (err, user) => {
-      if (err) {
-        console.error("Error:", err.message);
-        console.error("Error code:", err.code);
-        return;
-      };
-      console.log("Fetched:", user);
+//     // GET
+//     client.getUser({ id: response.id }, { deadline }, (err, user) => {
+//       if (err) {
+//         console.error("Error:", err.message);
+//         console.error("Error code:", err.code);
+//         return;
+//       };
+//       console.log("Fetched:", user);
 
-      // UPDATE
-      client.updateUser(
-        { id: user.id, name: "Alice Smith", email: "alice.smith@example.com" },
-        (err, updatedUser) => {
-          if (err) return console.error(err);
-          console.log("Updated:", updatedUser);
+//       // UPDATE
+//       client.updateUser(
+//         { id: user.id, name: "Alice Smith", email: "alice.smith@example.com" },
+//         (err, updatedUser) => {
+//           if (err) return console.error(err);
+//           console.log("Updated:", updatedUser);
 
-          // DELETE
-          client.deleteUser({ id: updatedUser.id }, (err, result) => {
-            if (err) return console.error(err);
-            console.log("Deleted:", result);
+//           // DELETE
+//           client.deleteUser({ id: updatedUser.id }, (err, result) => {
+//             if (err) return console.error(err);
+//             console.log("Deleted:", result);
 
-            client.close();
-          });
-        }
-      );
-    });
+//             client.close();
+//           });
+//         }
+//       );
+//     });
+//   }
+// );
+
+const call = client.getUser({ id: 1 }, (err, user) => {
+  if (err) {
+    console.error("RPC Error:", err.message);
+    return;
   }
-);
+
+  console.log("Fetched:", user);
+});
+
+setTimeout(() => {
+  console.log("Cancelling the request...");
+  call.cancel();
+}, 3000);
