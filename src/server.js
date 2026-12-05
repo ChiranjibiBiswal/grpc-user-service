@@ -34,16 +34,18 @@ function createUser(call, callback) {
 // GET USER
 function getUser(call, callback) {
 
-  const user = users.find((u) => u.id === call.request.id);
+  setTimeout(() => {
+      const user = users.find((u) => u.id === call.request.id);
 
-  if (!user) {
-    return callback({
-      code: grpc.status.NOT_FOUND,
-      message: "User not found",
-    });
-  }
+    if (!user) {
+      return callback({
+        code: grpc.status.NOT_FOUND,
+        message: "User not found",
+      });
+    }
 
-  callback(null, user);
+    callback(null, user);
+  }, 2000);
 }
 
 // UPDATE USER

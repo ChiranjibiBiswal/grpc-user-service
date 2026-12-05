@@ -20,6 +20,8 @@ const client = new userProto.UserService(
   }
 );
 
+const deadline = new Date(Date.now() + 3000);
+
 // CREATE
 client.createUser(
   { name: "Alice", email: "alice@example.com" },
@@ -28,8 +30,12 @@ client.createUser(
     console.log("Created:", response);
 
     // GET
-    client.getUser({ id: response.id }, (err, user) => {
-      if (err) return console.error(err);
+    client.getUser({ id: response.id }, { deadline }, (err, user) => {
+      if (err) {
+        console.error("Error:", err.message);
+        console.error("Error code:", err.code);
+        return;
+      };
       console.log("Fetched:", user);
 
       // UPDATE
