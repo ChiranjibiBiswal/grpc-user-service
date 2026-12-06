@@ -58,16 +58,30 @@ const client = new userProto.UserService(
 //   }
 // );
 
-const call = client.getUser({ id: 1 }, (err, user) => {
-  if (err) {
-    console.error("RPC Error:", err.message);
-    return;
-  }
+// const call = client.getUser({ id: 1 }, (err, user) => {
+//   if (err) {
+//     console.error("RPC Error:", err.message);
+//     return;
+//   }
 
-  console.log("Fetched:", user);
+//   console.log("Fetched:", user);
+// });
+
+// setTimeout(() => {
+//   console.log("Cancelling the request...");
+//   call.cancel();
+// }, 3000);
+
+const call = client.getAllUsers({});
+
+call.on("data", (user) => {
+  console.log("Received user:", user);
 });
 
-setTimeout(() => {
-  console.log("Cancelling the request...");
-  call.cancel();
-}, 3000);
+call.on("end", () => {
+  console.log("Streaming completed.");
+});
+
+call.on("error", (err) => {
+  console.error("Streaming error:", err);
+});

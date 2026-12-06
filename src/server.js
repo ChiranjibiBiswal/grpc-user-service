@@ -89,6 +89,21 @@ function deleteUser(call, callback) {
   callback(null, { message: "User deleted successfully" });
 }
 
+// GETALL USERS
+function getAllUsers(call) {
+  console.log("Streaming users...");
+
+  users.forEach((user, index) => {
+    setTimeout(() => {
+      call.write(user);
+
+      if (index === users.length - 1) {
+        call.end();
+      }
+    }, index * 1000);
+  });
+}
+
 const server = new grpc.Server({
   interceptors: [serverAuthInterceptor],
 });
@@ -98,6 +113,7 @@ server.addService(userProto.UserService.service, {
   getUser,
   updateUser,
   deleteUser,
+  getAllUsers,
 });
 
 server.bindAsync(

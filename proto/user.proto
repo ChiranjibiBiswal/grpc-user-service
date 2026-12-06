@@ -7,6 +7,7 @@ service UserService {
   rpc GetUser (GetUserRequest) returns (User);
   rpc UpdateUser (UpdateUserRequest) returns (User);
   rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse);
+  rpc GetAllUsers (GetAllUsersRequest) returns (stream User);
 }
 
 message User {
@@ -37,3 +38,5 @@ message DeleteUserRequest {
 message DeleteUserResponse {
   string message = 1;
 }
+
+message GetAllUsersRequest {}
