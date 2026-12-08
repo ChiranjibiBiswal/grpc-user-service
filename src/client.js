@@ -72,16 +72,46 @@ const client = new userProto.UserService(
 //   call.cancel();
 // }, 3000);
 
-const call = client.getAllUsers({});
+// const call = client.getAllUsers({});
 
-call.on("data", (user) => {
-  console.log("Received user:", user);
+// call.on("data", (user) => {
+//   console.log("Received user:", user);
+// });
+
+// call.on("end", () => {
+//   console.log("Streaming completed.");
+// });
+
+// call.on("error", (err) => {
+//   console.error("Streaming error:", err);
+// });
+
+const call = client.bulkCreateUsers((error, response) => {
+  if (error) {
+    console.error("Error:", error.message);
+    return;
+  }
+
+  console.log("Bulk creation completed!");
+  console.log("Total users:", response.total_created);
+  console.log("Users:", response.users);
+
+  client.close();
 });
 
-call.on("end", () => {
-  console.log("Streaming completed.");
+call.write({
+  name: "Alice",
+  email: "alice@example.com",
 });
 
-call.on("error", (err) => {
-  console.error("Streaming error:", err);
+call.write({
+  name: "Bob",
+  email: "bob@example.com",
 });
+
+call.write({
+  name: "Charlie",
+  email: "charlie@example.com",
+});
+
+call.end();

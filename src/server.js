@@ -104,6 +104,36 @@ function getAllUsers(call) {
   });
 }
 
+// bulkCreateUsers creation
+
+function bulkCreateUsers(call, callback) {
+  const createdUsers = [];
+
+  call.on("data", (request) => {
+    const user = {
+      id: nextId++,
+      name: request.name,
+      email: request.email,
+    };
+
+    users.push(user);
+    createdUsers.push(user);
+
+    console.log("Received:", user.name);
+  });
+
+  call.on("end", () => {
+    callback(null, {
+      total_created: createdUsers.length,
+      users: createdUsers,
+    });
+  });
+
+  call.on("error", (error) => {
+    console.error("Stream error:", error.message);
+  });
+}
+
 const server = new grpc.Server({
   interceptors: [serverAuthInterceptor],
 });
@@ -114,6 +144,7 @@ server.addService(userProto.UserService.service, {
   updateUser,
   deleteUser,
   getAllUsers,
+  bulkCreateUsers
 });
 
 server.bindAsync(

@@ -8,6 +8,7 @@ service UserService {
   rpc UpdateUser (UpdateUserRequest) returns (User);
   rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse);
   rpc GetAllUsers (GetAllUsersRequest) returns (stream User);
+  rpc BulkCreateUsers (stream CreateUserRequest) returns (BulkCreateUsersResponse);
 }
 
 message User {
@@ -40,3 +41,8 @@ message DeleteUserResponse {
 }
 
 message GetAllUsersRequest {}
+
+message BulkCreateUsersResponse {
+  int32 total_created = 1;
+  repeated User users = 2;
+}
