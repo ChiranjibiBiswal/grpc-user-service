@@ -86,32 +86,67 @@ const client = new userProto.UserService(
 //   console.error("Streaming error:", err);
 // });
 
-const call = client.bulkCreateUsers((error, response) => {
-  if (error) {
-    console.error("Error:", error.message);
-    return;
-  }
+// const call = client.bulkCreateUsers((error, response) => {
+//   if (error) {
+//     console.error("Error:", error.message);
+//     return;
+//   }
 
-  console.log("Bulk creation completed!");
-  console.log("Total users:", response.total_created);
-  console.log("Users:", response.users);
+//   console.log("Bulk creation completed!");
+//   console.log("Total users:", response.total_created);
+//   console.log("Users:", response.users);
 
+//   client.close();
+// });
+
+// call.write({
+//   name: "Alice",
+//   email: "alice@example.com",
+// });
+
+// call.write({
+//   name: "Bob",
+//   email: "bob@example.com",
+// });
+
+// call.write({
+//   name: "Charlie",
+//   email: "charlie@example.com",
+// });
+
+// call.end();
+
+const call = client.chat();
+
+call.on("data", (message) => {
+  console.log("Server:", message.message);
+});
+
+call.on("end", () => {
+  console.log("Chat ended");
+});
+
+call.on("error", (error) => {
+  console.error("Chat error:", error.message);
+});
+
+// Send messages
+call.write({
+  user_id: 1,
+  message: "Hello Server!",
+});
+
+call.write({
+  user_id: 2,
+  message: "How are you?",
+});
+
+call.write({
+  user_id: 3,
+  message: "This is bidirectional streaming!",
+});
+
+setTimeout(() => {
+  call.end();
   client.close();
-});
-
-call.write({
-  name: "Alice",
-  email: "alice@example.com",
-});
-
-call.write({
-  name: "Bob",
-  email: "bob@example.com",
-});
-
-call.write({
-  name: "Charlie",
-  email: "charlie@example.com",
-});
-
-call.end();
+}, 2000);

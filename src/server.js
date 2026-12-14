@@ -105,7 +105,6 @@ function getAllUsers(call) {
 }
 
 // bulkCreateUsers creation
-
 function bulkCreateUsers(call, callback) {
   const createdUsers = [];
 
@@ -134,6 +133,29 @@ function bulkCreateUsers(call, callback) {
   });
 }
 
+// chat
+function chat(call) {
+  console.log("Chat connection established");
+
+  call.on("data", (message) => {
+    console.log(`User ${message.user_id}: ${message.message}`);
+
+    call.write({
+      user_id: 0,
+      message: `Server received: ${message.message}`,
+    });
+  });
+
+  call.on("end", () => {
+    console.log("Chat connection closed");
+    call.end();
+  });
+
+  call.on("error", (error) => {
+    console.error("Chat error:", error.message);
+  });
+}
+
 const server = new grpc.Server({
   interceptors: [serverAuthInterceptor],
 });
@@ -144,7 +166,8 @@ server.addService(userProto.UserService.service, {
   updateUser,
   deleteUser,
   getAllUsers,
-  bulkCreateUsers
+  bulkCreateUsers,
+  chat
 });
 
 server.bindAsync(

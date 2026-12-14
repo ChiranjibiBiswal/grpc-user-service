@@ -9,6 +9,7 @@ service UserService {
   rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse);
   rpc GetAllUsers (GetAllUsersRequest) returns (stream User);
   rpc BulkCreateUsers (stream CreateUserRequest) returns (BulkCreateUsersResponse);
+  rpc Chat (stream ChatMessage) returns (stream ChatMessage);
 }
 
 message User {
@@ -45,4 +46,9 @@ message GetAllUsersRequest {}
 message BulkCreateUsersResponse {
   int32 total_created = 1;
   repeated User users = 2;
+}
+
+message ChatMessage {
+  int32 user_id = 1;
+  string message = 2;
 }
